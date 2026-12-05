@@ -92,3 +92,34 @@ the backend README. Never commit `.env`.
 
 After both deployments finish, test sign-in, portal API requests, signup, and
 password recovery on the HTTPS frontend.
+
+## Deploy to the VPS
+
+From the server checkout, run the same commands for the first deployment and for updates:
+
+```bash
+cd /var/www/kredo-portal-frontend
+git pull --ff-only
+sudo ./deploy.sh
+```
+
+The script deploys the checked-out commit on Ubuntu or Debian with systemd. It
+reuses compatible system dependencies and installs missing ones. It reuses the
+previous release's npm dependencies when the lockfile and Node/npm versions
+match. A production build must pass before the script switches releases. PM2
+runs Next.js as the dedicated `kredo-portal` user on `127.0.0.1:4072`.
+Nginx serves the portal and forwards same-origin `/api/` requests to the
+production backend. An explicitly exported `NEXT_PUBLIC_API_URL` overrides
+`/api` for a build.
+
+Point both `portal.kredo.au` and `www.portal.kredo.au` at the VPS and allow
+inbound TCP 80 and 443. Certbot issues and renews a separate certificate for
+each hostname. Set `CERTBOT_EMAIL` for a new ACME account if you want to use a
+contact address. If DNS is still pending, the script returns status `2` after
+verifying the app through Nginx on loopback. Run it again after DNS resolves
+to activate public HTTPS and HTTP redirects.
+
+Check the site after deployment with `curl -fsS https://portal.kredo.au/ -o /dev/null`.
+View logs with `sudo -u kredo-portal -H pm2 logs kredo-portal`. If the script
+installed PM2, use `/opt/kredo-portal/pm2/bin/pm2` and include
+`/opt/kredo-portal/node/bin` on `PATH`.
