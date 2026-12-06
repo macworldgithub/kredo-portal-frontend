@@ -112,14 +112,14 @@ Nginx serves the portal and forwards same-origin `/api/` requests to the
 production backend. An explicitly exported `NEXT_PUBLIC_API_URL` overrides
 `/api` for a build.
 
-Point both `portal.kredo.au` and `www.portal.kredo.au` at the VPS and allow
+Point both `partners.kredo.au` and `www.partners.kredo.au` at the VPS and allow
 inbound TCP 80 and 443. Certbot issues and renews a separate certificate for
 each hostname. Set `CERTBOT_EMAIL` for a new ACME account if you want to use a
 contact address. If DNS is still pending, the script returns status `2` after
 verifying the app through Nginx on loopback. Run it again after DNS resolves
 to activate public HTTPS and HTTP redirects.
 
-Check the site after deployment with `curl -fsS https://portal.kredo.au/ -o /dev/null`.
+Check the site after deployment with `curl -fsS https://partners.kredo.au/ -o /dev/null`.
 View logs with `sudo -u kredo-portal -H pm2 logs kredo-portal`. If the script
 installed PM2, use `/opt/kredo-portal/pm2/bin/pm2` and include
 `/opt/kredo-portal/node/bin` on `PATH`.

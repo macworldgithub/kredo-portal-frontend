@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 app=kredo-portal
-hosts=(portal.kredo.au www.portal.kredo.au)
+hosts=(partners.kredo.au www.partners.kredo.au)
 port=4072
 state="/var/lib/$app"
 home="$state/home"
@@ -251,7 +251,7 @@ apply_site() {
         fail "Could not enable $available."
     fi
     if validation=$(nginx -t 2>&1) &&
-        ! grep -Eq 'conflicting server name "(www\.)?portal\.kredo\.au"' <<< "$validation" &&
+        ! grep -Eq 'conflicting server name "(www\.)?partners\.kredo\.au"' <<< "$validation" &&
         systemctl reload nginx; then
         return
     fi
@@ -272,7 +272,7 @@ install -d -m 0755 "$(dirname "$hook")"
 cat > "$scratch/renew-hook" <<'HOOK'
 #!/bin/sh
 case "$RENEWED_LINEAGE" in
-    /etc/letsencrypt/live/portal.kredo.au|/etc/letsencrypt/live/www.portal.kredo.au)
+    /etc/letsencrypt/live/partners.kredo.au|/etc/letsencrypt/live/www.partners.kredo.au)
         nginx -t && systemctl reload nginx
         ;;
 esac
