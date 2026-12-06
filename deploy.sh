@@ -300,13 +300,20 @@ for host in "${hosts[@]}"; do
 done
 apply_site
 
+verify_host() {
+    local hostname=$1 scheme=$2 listen_port=$3
+    # Nginx can still serve its previous configuration when reload returns.
+    curl -fsS --retry 4 --retry-all-errors --retry-delay 1 --max-time 5 \
+        --resolve "$hostname:$listen_port:127.0.0.1" "$scheme://$hostname/" -o /dev/null
+}
+
 pending=0
 for host in "${hosts[@]}"; do
     if has_cert "$host"; then
-        curl -fsS --max-time 15 --resolve "$host:443:127.0.0.1" "https://$host/" -o /dev/null
+        verify_host "$host" https 443
         printf 'HTTPS verified for %s.\n' "$host"
     else
-        curl -fsS --max-time 15 --resolve "$host:80:127.0.0.1" "http://$host/" -o /dev/null
+        verify_host "$host" http 80
         printf 'HTTP verified through loopback for %s. Public HTTPS is pending.\n' "$host"
         pending=2
     fi
